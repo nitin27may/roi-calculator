@@ -8,6 +8,6 @@
   "types": "src/index.ts",
   "dependencies": {
     "@roi-calculator/catalog": "workspace:*",
-    "zod": "3.25.76"
+    "zod": "4.6.7"
   }
 }
