@@ -60,7 +60,7 @@ export const DevActivitySchema = z.discriminatedUnion("kind", [
     kind: z.literal("evaluation"), id, label: z.string(), ...Scope, ...Overrides, judgeModelId: id, evaluators: z.array(z.string()),
     queryTokens: n0, contextTokens: n0, responseTokens: n0,
     /** Share of the runs from other activities that are scored. An absent kind is not scored: nothing is assumed about activities the project does not have. */
-    scoredShare: z.object({ bakeoff: share.default(0), iterations: share.default(0), regression: share.default(0) }).default({}),
+    scoredShare: z.object({ bakeoff: share.default(0), iterations: share.default(0), regression: share.default(0) }).prefault({}),
     safetyEvaluators: z.number().int().nonnegative(),
   }),
   z.object({
@@ -421,7 +421,7 @@ export const TeamLineSchema = z.object({
 
 /** A what-if: edits applied to a copy of the project. Arrays in a path are addressed by element id. */
 export const ScenarioEditSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("set"), path: z.array(z.union([z.string(), z.number()])).min(1), value: z.unknown() }),
+  z.object({ kind: z.literal("set"), path: z.array(z.union([z.string(), z.number()])).min(1), value: z.unknown().optional() }),
   /** `amount` is the lever's own setting (a percent or a number of months, see `LeverParam` in levers.ts); absent means the lever's default. */
   z.object({ kind: z.literal("lever"), leverId: id, amount: z.number().optional() }),
   z.object({ kind: z.literal("scaleUsage"), factor: z.number().positive() }),
@@ -470,7 +470,7 @@ export const ResourceSchema = z.object({
   featureId: id.optional(),
   typeId: id, skuId: id,
   /** Values for the resource type's inputs, by input id (for example `count`). A missing input counts as 0. */
-  inputs: z.record(n0).default({}),
+  inputs: z.record(z.string(), n0).default({}),
   /** Pricing term: pay-as-you-go, or a 1- or 3-year reservation. */
   term: z.enum(["payg", "ri1", "ri3"]).default("payg"),
   /** Azure Hybrid Benefit: bring an existing Windows or SQL licence. */
@@ -655,7 +655,7 @@ const ProjectObject = z.object({
     /** One-time benefits such as a decommissioned system's resale or a grant. */
     oneOff: z.array(z.object({ id, label: z.string(), amount: n0, month: z.number().int().positive() })).default([]),
     /** Non-financial benefits. Absent or empty adds nothing; only monetised items reach NPV and payback (see scorecard.ts). */
-    scorecard: z.array(ScoreItemSchema).default([]).optional(),
+    scorecard: z.array(ScoreItemSchema).optional(),
   }),
   roi: z.object({
     basis: z.enum(["run", "runMaint", "full"]),

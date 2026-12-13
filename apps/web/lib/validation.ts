@@ -46,13 +46,13 @@ const words = (key: string) => {
 };
 
 /** The name a person would use for the field a schema path points at: the last named segment. */
-export function pathLabel(path: ReadonlyArray<string | number>): string {
+export function pathLabel(path: ReadonlyArray<PropertyKey>): string {
   const named = [...path].reverse().find((p): p is string => typeof p === "string");
   if (!named) return "That value";
   return PATH_LABELS[named] ?? words(named);
 }
 
-export interface SchemaIssue { path: ReadonlyArray<string | number>; message: string; code?: string; minimum?: number | bigint; maximum?: number | bigint; expected?: unknown; received?: unknown; options?: unknown }
+export interface SchemaIssue { path: ReadonlyArray<PropertyKey>; message: string; code?: string; minimum?: number | bigint; maximum?: number | bigint; expected?: unknown }
 
 /** Describes a schema issue as a sentence a person can act on. Never shows the raw path or the schema's own wording. */
 export function describeIssue(issue: SchemaIssue | undefined): string {
@@ -63,10 +63,12 @@ export function describeIssue(issue: SchemaIssue | undefined): string {
       return `${label} must be at least ${issue.minimum ?? "the minimum"}.`;
     case "too_big":
       return `${label} must be at most ${issue.maximum ?? "the maximum"}.`;
-    case "invalid_type":
-      return issue.received === "undefined" ? `${label} needs a value.` : `${label} needs ${issue.expected === "number" ? "a number" : issue.expected === "string" ? "text" : "a different kind of value"}.`;
-    case "invalid_enum_value":
-    case "invalid_literal":
+    case "invalid_type": {
+      // Zod 4 issues carry no `received`; only the message says what arrived.
+      const missing = issue.message.endsWith("received undefined");
+      return missing ? `${label} needs a value.` : `${label} needs ${issue.expected === "number" ? "a number" : issue.expected === "string" ? "text" : "a different kind of value"}.`;
+    }
+    case "invalid_value":
     case "invalid_union":
       return `${label} is not one of the available choices.`;
     default:

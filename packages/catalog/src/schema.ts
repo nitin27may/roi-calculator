@@ -114,7 +114,7 @@ export const ChatModel = z.object({
    */
   batchDiscount: z.number().min(0).max(1).default(0),
   /** Price or factor per processing tier, keyed by `ProcessingTier` minus `standard`. Overrides `batchDiscount` for `batch` when present. */
-  tiers: z.record(ProcessingTier, TierPricing).optional(),
+  tiers: z.partialRecord(ProcessingTier, TierPricing).optional(),
   promo: Promo.optional(),
   lifecycle: Lifecycle,
   source: Source,
@@ -186,7 +186,7 @@ export const UnitPrice = z.object({
   creditType: z.enum(["ai", "platform"]).optional(),
   /** Free allowance per month, in this entry's own unit (e.g. 1 for "1K queries" = 1,000 queries). */
   freePerMonth: z.number().nonnegative().optional(),
-  attrs: z.record(z.union([z.number(), z.string(), z.boolean()])).optional(),
+  attrs: z.record(z.string(), z.union([z.number(), z.string(), z.boolean()])).optional(),
   /** Reserved (1 or 3 years), Hybrid Benefit and dev/test prices, in this entry's unit. Absent means the option has no price here. */
   options: z.object({ ri1: OptionPrice, ri3: OptionPrice, ahb: OptionPrice, devtest: OptionPrice }).partial().optional(),
   /** When set, `manual.price` replaces `price` (pay-as-you-go) and the entry shows a "manual" note. */
@@ -213,7 +213,7 @@ export type PricingOption = z.infer<typeof PricingOption>;
  */
 export const MeterRule = z.object({
   meterName: z.string().optional(),
-  productName: z.union([z.string(), z.record(z.string())]).optional(),
+  productName: z.union([z.string(), z.record(z.string(), z.string())]).optional(),
   skuName: z.string().optional(),
   /** Lower bound of the tier to take; default 0 (the first tier). `"paid"` takes the lowest tier with a price above 0. */
   tier: z.union([z.number().nonnegative(), z.literal("paid")]).optional(),
@@ -233,7 +233,7 @@ export const MeterRule = z.object({
   reservation: z.object({ meterName: z.string().optional(), productName: z.string().optional(), skuName: z.string().optional() }).optional(),
   /** Divide the row's price by this (a licence listed for a 64 vCPU VM, priced per vCPU). */
   divisor: z.number().positive().optional(),
-  parts: z.array(z.object({ meterName: z.string(), productName: z.union([z.string(), z.record(z.string())]).optional(), skuName: z.string().optional(), factorAttr: z.string(), tier: z.union([z.number().nonnegative(), z.literal("paid")]).optional() })).optional(),
+  parts: z.array(z.object({ meterName: z.string(), productName: z.union([z.string(), z.record(z.string(), z.string())]).optional(), skuName: z.string().optional(), factorAttr: z.string(), tier: z.union([z.number().nonnegative(), z.literal("paid")]).optional() })).optional(),
 });
 export type MeterRule = z.infer<typeof MeterRule>;
 
@@ -241,10 +241,10 @@ export const RetailBlock = z.object({
   /** OData filter. With `{armSku}` the refresh queries once per SKU, otherwise once for the type. `{region}` is the catalogue region. */
   filter: z.string(),
   /** Regex on productName, or one per `attrs.os` ("linux", "windows"). */
-  productName: z.union([z.string(), z.record(z.string())]).optional(),
+  productName: z.union([z.string(), z.record(z.string(), z.string())]).optional(),
   skuName: z.string().optional(),
   /** Meter id to the rule that prices it (a bare string is a meterName pattern). */
-  meters: z.record(z.union([z.string(), MeterRule])),
+  meters: z.record(z.string(), z.union([z.string(), MeterRule])),
   armSkuToken: z.string().optional(),
   /** Reserved prices cover compute only: a Windows SKU's reserved price is the Linux reservation plus the Windows licence at pay-as-you-go. */
   windowsLicence: z.boolean().optional(),
@@ -296,12 +296,12 @@ export const ResourceType = z.object({
   skus: z.array(z.object({
     id: z.string(),
     label: z.string(),
-    attrs: z.record(z.union([z.number(), z.string(), z.boolean()])).default({}),
+    attrs: z.record(z.string(), z.union([z.number(), z.string(), z.boolean()])).default({}),
     armSku: z.string().optional(),
     /** Meter id to the id of the unit price that bills it. */
-    prices: z.record(z.string()),
+    prices: z.record(z.string(), z.string()),
     /** Meter id to a retail rule for this SKU: replaces the type's rule field by field (a free tier replaces it whole). */
-    retail: z.record(z.union([z.string(), MeterRule])).optional(),
+    retail: z.record(z.string(), z.union([z.string(), MeterRule])).optional(),
   })).min(1),
 });
 export type ResourceType = z.infer<typeof ResourceType>;
@@ -335,8 +335,8 @@ export const SnowflakeSettingsDefaults = z.object({
   /** CAD per AI credit with regional or disabled routing (AZURE_US/AZURE_EU). */
   aiCreditRegional: z.number().positive(),
   /** CAD per platform credit by edition. */
-  platformCredit: z.record(z.enum(["standard", "enterprise", "businessCritical", "vps"]), z.number().positive()),
-  warehouseCreditsPerHour: z.record(z.enum(["xs", "s", "m", "l", "xl"]), z.number().positive()),
+  platformCredit: z.partialRecord(z.enum(["standard", "enterprise", "businessCritical", "vps"]), z.number().positive()),
+  warehouseCreditsPerHour: z.partialRecord(z.enum(["xs", "s", "m", "l", "xl"]), z.number().positive()),
   source: Source,
   confidence: Confidence,
 });
