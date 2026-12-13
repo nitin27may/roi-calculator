@@ -42,7 +42,7 @@ describe("schema issue wording", () => {
   it("handles a missing issue and unknown codes", () => {
     expect(describeIssue(undefined)).toMatch(/no longer be valid/);
     expect(describeIssue({ path: ["x"], message: "m", code: "custom" })).toBe("X is not valid. Check the value and try again.");
-    expect(describeIssue({ path: ["name"], message: "m", code: "invalid_type", expected: "string", received: "undefined" })).toBe("Name needs a value.");
+    expect(describeIssue({ path: ["name"], message: "Invalid input: expected string, received undefined", code: "invalid_type", expected: "string" })).toBe("Name needs a value.");
   });
 });
 

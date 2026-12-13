@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ScenarioSchema } from "../src/project.js";
 import { loadCatalog } from "@roi-calculator/catalog";
 import { blankProject, buildLedger, developerBreakdown, newActivity, seatEffort, workstreamBreakdown, type Project } from "../src/index.js";
 
@@ -182,5 +183,12 @@ describe("peak allocation", () => {
     expect(peakAllocation(p, 1)).toBe(1); // Dev 2: A 100% M1–3, then B 100% M4–6
     p.build.team[1]!.allocations!.push({ workstreamId: "C", share: 0.3, fromMonth: 5 });
     expect(peakAllocation(p, 1)).toBeCloseTo(1.3, 9);
+  });
+});
+
+describe("saved scenario edits", () => {
+  it("keeps a set-to-undefined edit, which JSON saves without a value", () => {
+    const saved = JSON.parse(JSON.stringify({ name: "s", edits: [{ kind: "set", path: ["a"], value: undefined }] }));
+    expect(ScenarioSchema.safeParse({ id: "s", label: "s", edits: saved.edits }).success).toBe(true);
   });
 });
